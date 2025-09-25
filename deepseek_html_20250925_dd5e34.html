@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作人员实名登记系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.0/build/qrcode.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .header p {
+            opacity: 0.8;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+        }
+        
+        .qrcode-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            text-align: center;
+            border-right: 1px solid #eee;
+        }
+        
+        .form-section {
+            flex: 2;
+            min-width: 300px;
+            padding: 20px;
+        }
+        
+        .qrcode-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        #qrcode {
+            display: inline-block;
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .instructions {
+            background: #e8f4fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        select:focus, input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            display: none;
+            text-align: center;
+        }
+        
+        .required::after {
+            content: " *";
+            color: red;
+        }
+        
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #3498db;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .qrcode-section {
+                border-right: none;
+                border-bottom: 1px solid #eee;
+            }
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>工作人员实名登记系统</h1>
+            <p>请使用手机扫描二维码进行登记</p>
+        </div>
+        
+        <div class="content">
+            <div class="qrcode-section">
+                <div class="instructions">
+                    <h3>使用说明</h3>
+                    <ol>
+                        <li>使用手机扫描右侧二维码</li>
+                        <li>选择您的身份类型</li>
+                        <li>填写真实姓名、身份证号和手机号</li>
+                        <li>点击提交完成登记</li>
+                    </ol>
+                </div>
+                
+                <div class="qrcode-container">
+                    <h3>扫描二维码登记</h3>
+                    <div id="qrcode"></div>
+                    <p>使用微信、支付宝或其他扫码工具扫描</p>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalCount">0</div>
+                        <div class="stat-label">总登记人数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="todayCount">0</div>
+                        <div class="stat-label">今日登记</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2>登记表单</h2>
+                <p style="margin-bottom: 20px; color: #7f8c8d;">请填写真实信息完成登记</p>
+                
+                <form id="registrationForm">
+                    <div class="form-group">
+                        <label for="identity" class="required">身份</label>
+                        <select id="identity" name="identity" required>
+                            <option value="">请选择身份</option>
+                            <option value="工作人员">工作人员</option>
+                            <option value="志愿者">志愿者</option>
+                            <option value="保安">保安</option>
+                            <option value="安检员">安检员</option>
+                            <option value="礼仪">礼仪</option>
+                        </select>
+                        <div class="error" id="identityError">请选择身份</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="name" class="required">姓名</label>
+                        <input type="text" id="name" name="name" required placeholder="请输入真实姓名">
+                        <div class="error" id="nameError">请输入姓名</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="idCard" class="required">身份证号</label>
+                        <input type="text" id="idCard" name="idCard" required placeholder="请输入18位身份证号码">
+                        <div class="error" id="idCardError">请输入正确的身份证号码</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone" class="required">电话</label>
+                        <input type="tel" id="phone" name="phone" required placeholder="请输入手机号码">
+                        <div class="error" id="phoneError">请输入正确的手机号码</div>
+                    </div>
+                    
+                    <button type="submit">提交登记</button>
+                    
+                    <div class="success-message" id="successMessage">
+                        <h3>登记成功！</h3>
+                        <p>感谢您的配合，信息已成功提交。</p>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>工作人员实名登记系统 &copy; 2023</p>
+        </div>
+    </div>
+
+    <script>
+        // 生成当前页面的二维码
+        document.addEventListener('DOMContentLoaded', function() {
+            const qrcodeElement = document.getElementById('qrcode');
+            const currentUrl = window.location.href;
+            
+            // 生成二维码
+            QRCode.toCanvas(qrcodeElement, currentUrl, {
+                width: 200,
+                height: 200,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            }, function(error) {
+                if (error) console.error(error);
+            });
+            
+            // 模拟统计数据（实际应用中应从服务器获取）
+            document.getElementById('totalCount').textContent = Math.floor(Math.random() * 1000) + 500;
+            document.getElementById('todayCount').textContent = Math.floor(Math.random() * 50) + 20;
+        });
+        
+        // 表单验证和提交
+        document.getElementById('registrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 重置错误信息
+            document.querySelectorAll('.error').forEach(error => {
+                error.style.display = 'none';
+            });
+            
+            let isValid = true;
+            
+            // 验证身份选择
+            const identity = document.getElementById('identity').value;
+            if (!identity) {
+                document.getElementById('identityError').style.display = 'block';
+                isValid = false;
+            }
+            
+            // 验证姓名
+            const name = document.getElementById('name').value;
+            if (!name.trim()) {
+                document.getElementById('nameError').style.display = 'block';
+                isValid = false;
+            }
+            
+            // 验证身份证号
+            const idCard = document.getElementById('idCard').value;
+            const idCardPattern = /(^\d{15}$)|(^\d{18}$)|(^\d{17}(\d|X|x)$)/;
+            if (!idCardPattern.test(idCard)) {
+                document.getElementById('idCardError').style.display = 'block';
+                isValid = false;
+            }
+            
+            // 验证手机号
+            const phone = document.getElementById('phone').value;
+            const phonePattern = /^1[3-9]\d{9}$/;
+            if (!phonePattern.test(phone)) {
+                document.getElementById('phoneError').style.display = 'block';
+                isValid = false;
+            }
+            
+            if (isValid) {
+                // 在实际应用中，这里应该将数据发送到服务器
+                // 此处仅显示成功消息并模拟数据更新
+                document.getElementById('successMessage').style.display = 'block';
+                
+                // 更新统计数据
+                const totalCount = parseInt(document.getElementById('totalCount').textContent);
+                const todayCount = parseInt(document.getElementById('todayCount').textContent);
+                
+                document.getElementById('totalCount').textContent = totalCount + 1;
+                document.getElementById('todayCount').textContent = todayCount + 1;
+                
+                // 重置表单
+                setTimeout(() => {
+                    document.getElementById('registrationForm').reset();
+                    document.getElementById('successMessage').style.display = 'none';
+                }, 3000);
+            }
+        });
+        
+        // 实时验证输入
+        document.getElementById('idCard').addEventListener('input', function() {
+            const idCardPattern = /(^\d{15}$)|(^\d{18}$)|(^\d{17}(\d|X|x)$)/;
+            if (this.value && !idCardPattern.test(this.value)) {
+                document.getElementById('idCardError').style.display = 'block';
+            } else {
+                document.getElementById('idCardError').style.display = 'none';
+            }
+        });
+        
+        document.getElementById('phone').addEventListener('input', function() {
+            const phonePattern = /^1[3-9]\d{9}$/;
+            if (this.value && !phonePattern.test(this.value)) {
+                document.getElementById('phoneError').style.display = 'block';
+            } else {
+                document.getElementById('phoneError').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
